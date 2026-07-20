@@ -1,11 +1,11 @@
 # novel-memory-load
 
-**版本**: 2.0  
-**功能**: 智能加载写作所需记忆
+**Version**: 2.0  
+**Function**: Intelligent loading of writing memory
 
 ---
 
-## 输入
+## Input
 
 ```yaml
 chapter_number: number
@@ -15,7 +15,7 @@ project_path: string
 
 ---
 
-## 输出
+## Output
 
 ```yaml
 status: "success"
@@ -35,13 +35,13 @@ memory:
 
 ---
 
-## 加载策略
+## Loading Strategy
 
-1. 加载必载记忆
-2. 读取活跃伏笔
-3. 读取上一章
-4. 根据framework加载出场人物
-   - 检查离线时间
-   - 间隔≥10章：生成变化
-5. Token计数（≤8000）
-6. 超限则按相关性截断
+1. Load essential memory
+2. Read active plot hooks
+3. Read previous chapter
+4. Load characters based on framework
+   - Check offline duration
+   - Interval ≥ 10 chapters: generate changes
+5. Token count (≤ 8000)
+6. Truncate by relevance if limit exceeded

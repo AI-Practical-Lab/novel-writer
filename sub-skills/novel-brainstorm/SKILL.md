@@ -1,23 +1,23 @@
 # novel-brainstorm
 
-**版本**: 2.0  
-**功能**: Step 1 & 3 - 需求澄清与头脑风暴（交互式）
+**Version**: 2.0  
+**Function**: Step 1 & 3 - Requirements Clarification & Brainstorming (Interactive)
 
 ---
 
-## 核心设计原则
+## Core Design Principle
 
-**不直接面对用户**，所有交互通过主 Skill (orchestrator) 中转。
+**Does not interact with the user directly**; all interaction is relayed through the main Skill (orchestrator).
 
 ```
-用户 ←→ 主Skill ←→ novel-brainstorm
+User ←→ Main Skill ←→ novel-brainstorm
               ↑
-        负责展示问题和收集答案
+         Responsible for displaying questions and collecting answers
 ```
 
 ---
 
-## 输入接口
+## Input Interface
 
 ```yaml
 mode: "generate_question" | "process_answer" | "finalize"
@@ -25,69 +25,69 @@ mode: "generate_question" | "process_answer" | "finalize"
 # mode = generate_question
 context:
   project_path: string
-  current_confirmed: object      # 已确认的大纲要素
-  pending_dimensions: array      # 待讨论的维度列表
-  last_answer: null              # 无用户回答
+  current_confirmed: object      # Already confirmed outline elements
+  pending_dimensions: array      # Dimensions still to discuss
+  last_answer: null              # No user answer yet
 
 # mode = process_answer  
 context:
   project_path: string
   current_confirmed: object
   pending_dimensions: array
-  last_answer:                   # 用户的回答
+  last_answer:                   # User's answer
     question_id: string
     answer_text: string
-    selected_option: string      # 如适用
+    selected_option: string      # If applicable
 
 # mode = finalize
 context:
   project_path: string
-  current_confirmed: object      # 全部确认完成
+  current_confirmed: object      # All confirmed
 ```
 
 ---
 
-## 输出接口
+## Output Interface
 
 ```yaml
-# action = ask_user （需要继续交互）
+# action = ask_user (needs further interaction)
 status: "in_progress"
 action: "ask_user"
 question:
-  id: string                     # 问题唯一标识
-  dimension: string              # 所属维度
-  text: string                   # 问题文本
-  description: string            # 为什么问这个问题
-  options:                       # 选项（如适用）
+  id: string                     # Unique question identifier
+  dimension: string              #所属维度
+  text: string                   # Question text
+  description: string            # Why this question is being asked
+  options:                       # Options (if applicable)
     - id: "A"
-      text: "选项A描述"
+      text: "Option A description"
     - id: "B" 
-      text: "选项B描述"
+      text: "Option B description"
     - id: "C"
-      text: "其他：___"
-  allow_free_input: boolean      # 是否允许自由输入
-  
-confirmed_update: object         # 本次新增/更新的确认内容
-next_dimension: string           # 建议下一个维度
-progress:                        # 进度
+      text: "Other: ___"
+  allow_free_input: boolean      # Whether free-text input is allowed
+   
+confirmed_update: object         # Newly added/updated confirmed content
+next_dimension: string           # Suggested next dimension
+progress:                        # Progress
   current: number
   total: number
 
 ---
 
-# action = continue （自动继续，无需用户输入）
+# action = continue (auto-continue, no user input needed)
 status: "in_progress"
 action: "continue"
-message: string                  # 说明为什么要继续
+message: string                  # Explanation of why continuing
 confirmed_update: object
 next_dimension: string
 
 ---
 
-# action = complete （全部完成）
+# action = complete (all done)
 status: "completed"
 action: "complete"
-confirmed_elements: object       # 完整的六维度大纲要素
+confirmed_elements: object       # Complete six-dimension outline elements
 file_updates:
   - path: "memory/brainstorm-result.yaml"
     content: "..."
@@ -96,31 +96,31 @@ next_step: "proceed_to_setup" | "proceed_to_outline"
 
 ---
 
-## 六维度清单
+## Six Dimensions Checklist
 
-| 序号 | 维度 | 关键问题 |
+| # | Dimension | Key Questions |
 |:---:|------|---------|
-| 1 | protagonist_arc | 主角起点、终点、关键转折 |
-| 2 | conflicts | 内在冲突、外在阻力 |
-| 3 | key_events | 核心事件、爽点设计 |
-| 4 | relationships | 重要关系演变 |
-| 5 | milestones | 能力/地位节点 |
-| 6 | plot_hooks | 伏笔埋设与回收 |
+| 1 | protagonist_arc | Protagonist starting point, end point, key turning points |
+| 2 | conflicts | Internal conflicts, external obstacles |
+| 3 | key_events | Core events, satisfying moments design |
+| 4 | relationships | Key relationship arcs |
+| 5 | milestones | Ability/status milestones |
+| 6 | plot_hooks | Foreshadowing setup and payoff |
 
 ---
 
-## 交互流程示例
+## Interaction Flow Example
 
-### Round 1: 生成第一个问题
+### Round 1: Generate the first question
 
-**输入**:
+**Input**:
 ```yaml
 mode: "generate_question"
 current_confirmed: {}
 pending_dimensions: ["protagonist_arc", "conflicts", ...]
 ```
 
-**输出**:
+**Output**:
 ```yaml
 status: "in_progress"
 action: "ask_user"
@@ -128,14 +128,14 @@ question:
   id: "q1_protagonist_start"
   dimension: "protagonist_arc"
   text: "主角开场是什么状态？"
-  description: "这决定了故事的起点和读者的代入感"
+  description: "This determines the starting point of the story and reader engagement"
   options:
     - id: "A"
-      text: "已经很惨（被退婚、被废、被追杀）"
+      text: "Already suffering (jilted, crippled, hunted)"
     - id: "B"
-      text: "一般惨（家境普通，怀才不遇）"
+      text: "Moderately unfortunate (average background, unrecognized talent)"
     - id: "C"
-      text: "看似光鲜（实际有隐忧）"
+      text: "Seemingly glamorous (with hidden troubles underneath)"
   allow_free_input: true
 confirmed_update: {}
 next_dimension: "protagonist_arc"
@@ -144,45 +144,45 @@ progress:
   total: 6
 ```
 
-### Round 2: 处理用户回答
+### Round 2: Process user answer
 
-**输入**:
+**Input**:
 ```yaml
 mode: "process_answer"
 current_confirmed: {}
 last_answer:
   question_id: "q1_protagonist_start"
   selected_option: "A"
-  answer_text: "被退婚的废材少年"
+  answer_text: "A crippled youth who was jilted"
 ```
 
-**输出**:
+**Output**:
 ```yaml
 status: "in_progress"
 action: "ask_user"
 question:
   id: "q2_protagonist_end"
   dimension: "protagonist_arc"
-  text: "那结尾你想让他变成什么样？"
+  text: "What do you want them to become by the end?"
   options:
     - id: "A"
-      text: "站在世界巅峰"
+      text: "Stand at the peak of the world"
     - id: "B"
-      text: "找到真爱归隐"
+      text: "Find true love and retire"
     - id: "C"
-      text: "复仇成功但失去一切"
-confirmed_update:
-  protagonist_arc:
-    start: "被退婚的废材少年"
-next_dimension: "protagonist_arc"
-progress:
-  current: 1
-  total: 6
+      text: "Succeed in revenge but lose everything"
+  confirmed_update:
+    protagonist_arc:
+      start: "A crippled youth who was jilted"
+  next_dimension: "protagonist_arc"
+  progress:
+    current: 1
+    total: 6
 ```
 
-### Final Round: 完成
+### Final Round: Complete
 
-**输入**:
+**Input**:
 ```yaml
 mode: "finalize"
 current_confirmed:
@@ -191,7 +191,7 @@ current_confirmed:
   ...
 ```
 
-**输出**:
+**Output**:
 ```yaml
 status: "completed"
 action: "complete"
@@ -210,21 +210,21 @@ next_step: "proceed_to_setup"
 
 ---
 
-## 使用方式
+## Usage
 
-由主 Skill (novel-writer) 调用：
+Called by the main Skill (novel-writer):
 
 ```javascript
-// 第一轮
+// First round
 const result = await callSubSkill('novel-brainstorm', {
   mode: 'generate_question',
   context: { current_confirmed: {}, pending_dimensions: [...] }
 });
 
-// 展示给用户，收集回答
+// Present to user, collect answer
 const userAnswer = await presentToUser(result.question);
 
-// 下一轮
+// Next round
 const result2 = await callSubSkill('novel-brainstorm', {
   mode: 'process_answer',
   context: {
@@ -233,15 +233,15 @@ const result2 = await callSubSkill('novel-brainstorm', {
   }
 });
 
-// 循环直到 result.action === 'complete'
+// Loop until result.action === 'complete'
 ```
 
 ---
 
-## 注意事项
+## Notes
 
-1. **每轮只问1-2个问题**，不轰炸用户
-2. **提供选项+开放输入**，降低决策成本
-3. **解释为什么问**，让用户理解价值
-4. **显示进度**，让用户知道还有多久
-5. **允许回退**，用户可以修改之前的答案
+1. **Ask only 1-2 questions per round**, don't overwhelm the user
+2. **Provide options + open input**, reduce decision cost
+3. **Explain why you're asking**, help the user understand the value
+4. **Show progress**, let the user know how much is left
+5. **Allow backtracking**, users can modify previous answers

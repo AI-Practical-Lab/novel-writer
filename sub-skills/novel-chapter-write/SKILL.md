@@ -1,26 +1,26 @@
 # novel-chapter-write
 
-**版本**: 2.0  
-**功能**: Step 4.4 - 正文生成
+**Version**: 2.0  
+**Function**: Step 4.4 - Chapter Writing
 
 ---
 
-## 输入
+## Input
 
 ```yaml
 framework: object
 characters: object
 memory: object
-user_feedback: object        # 修改意见（如有）
+user_feedback: object        # Revision notes (if any)
 ```
 
 ---
 
-## 输出
+## Output
 
 ```yaml
 status: "success"
-content: string              # 完整章节正文
+content: string              # Full chapter text
 word_count: number
 change_summary:
   plot_progress: {...}
@@ -32,39 +32,39 @@ change_summary:
 
 ---
 
-## 写作约束
+## Writing Constraints
 
-### 开篇钩子（前100字）
-✓ 冲突/危机/秘密/反常
-✗ 禁止环境描写、背景介绍
+### Opening Hook (first 100 characters)
+✓ Conflict/crisis/secret/abnormality
+✗ No environmental description or background exposition
 
-### 节奏控制
-✓ 每300字小推进
-✓ 每800字情绪转折
-✓ 压抑≤1500字必须释放
+### Pacing Control
+✓ Minor progression every 300 characters
+✓ Emotional shift every 800 characters
+✓ Tension release after max 1500 characters of压抑
 
-### 爽点工程（60%-20%-20%）
-- 铺垫期：建立期待、制造障碍、压抑情绪
-- 爆发期：时机触发、反差呈现、瞬间碾压
-- 余韵期：配角反应（≥3种）、环境变化、新钩子
+### Satisfaction Engineering (60%-20%-20%)
+- Buildup: Create anticipation, raise stakes, build tension
+- Climax: Timely trigger, contrast, decisive action
+- Aftermath: Side character reactions (≥3 types), environmental changes, new hooks
 
-### 语言风格
-✓ 多用行为，少用形容词
-✓ 少用比喻，直接呈现
-✓ 短句为主，动词优先
-✓ 展示而非讲述
+### Language Style
+✓ Show through action, minimize adjectives
+✓ Few metaphors, direct presentation
+✓ Short sentences preferred, verbs first
+✓ Show, don't tell
 
-### 脑洞约束（新增）
-✓ 避免经典套路直接复制
-✓ 金手指设计要有独特性
-✓ 每章至少一个"没想到"元素
+### Originality Constraints (New)
+✓ Avoid direct replication of classic tropes
+✓ Unique power/ability design
+✓ At least one "unexpected" element per chapter
 
-### 反套路检查（禁止）
-✗ "三十年河东"式台词
-✗ 戒指/玉佩里藏老爷爷
-✗ 当众测试资质被打脸
-✗ 未婚妻上门羞辱
+### Anti-Trope Checklist (Forbidden)
+✗ "Thirty years in the making" style dialogue
+✗ Old master hidden in a ring/jade pendant
+✗ Public talent testing with face-slapping
+✗ Fiancée showing up to humiliate
 
-### 结尾强制
-✓ 新问题/危机/疑问
-✗ 禁止圆满收尾
+### Ending Requirements
+✓ New problem/crisis/question
+✗ No圆满 endings

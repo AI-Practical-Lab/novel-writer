@@ -1,21 +1,21 @@
 # novel-chapter-character
 
-**版本**: 2.0  
-**功能**: Step 4.3 - 人物配置
+**Version**: 2.0  
+**Function**: Step 4.3 - Character Configuration
 
 ---
 
-## 输入
+## Input
 
 ```yaml
-framework: object            # 章纲中的人物需求
+framework: object            # Character requirements from the chapter outline
 chapter_number: number
 project_path: string
 ```
 
 ---
 
-## 输出
+## Output
 
 ```yaml
 status: "success"
@@ -24,7 +24,7 @@ character_configs:
     - name: string
       source: "existing"
       current_state: object
-      offline_changes: string  # 间隔≥10章时生成
+      offline_changes: string  # Generated when interval ≥ 10 chapters
   new:
     - name: string
       source: "created"
@@ -34,17 +34,17 @@ character_configs:
 
 ---
 
-## 离线角色更新规则
+## Offline Character Update Rules
 
 ```
-间隔 < 10章：保持原样
-间隔 ≥ 10章：按需生成变化
+Interval < 10 chapters: Keep as is
+Interval ≥ 10 chapters: Generate changes as needed
 
-变化类型：
-A. 保持原样
-B. 小幅进展
-C. 重大突破
-D. 遭遇变故
+Change Types:
+A. Keep as is
+B. Minor progression
+C. Major breakthrough
+D. Encountered变故
 
-选择依据：剧情需要 > 角色目标 > 随机合理
+Selection Criteria: Plot needs > Character goals > Random plausibility
 ```

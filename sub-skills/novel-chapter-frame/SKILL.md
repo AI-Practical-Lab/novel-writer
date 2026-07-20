@@ -1,11 +1,11 @@
 # novel-chapter-frame
 
-**版本**: 2.0  
-**功能**: Step 4.2 - 章纲构思
+**Version**: 2.0  
+**Function**: Step 4.2 - Chapter Outline Planning
 
 ---
 
-## 输入
+## Input
 
 ```yaml
 chapter_number: number
@@ -16,7 +16,7 @@ outline_requirement: string
 
 ---
 
-## 输出
+## Output
 
 ```yaml
 status: "success"
@@ -43,9 +43,9 @@ framework:
 
 ---
 
-## 约束检查
+## Constraint Check
 
-- 铺垫 ≤ 60%
-- 爆发 ≥ 20%
-- 余韵 ≥ 20%
-- 不满足则重新生成
+- Buildup ≤ 60%
+- Climax ≥ 20%
+- Aftermath ≥ 20%
+- Regenerate if not satisfied

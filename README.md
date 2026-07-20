@@ -1,44 +1,44 @@
-# novel-writer| AI 小说创作引擎 v3.0
+# novel-writer | AI Novel Writing Engine v3.0
 
-这是一个能实现**长篇小说从创意到完稿全流程自动化**的 Skill 项目。作者只需用自然语言告诉 AI 你想写什么故事，它就能帮你完成从**创意构思、世界观搭建、人物设定、章节大纲、逐章写作到最终合稿**的整套流程。
+This is a Skill project that enables **full-process automation of long-form novels from concept to completion**. Authors only need to tell the AI in natural language what story they want to write, and it will handle the entire workflow from **creative brainstorming, worldbuilding, character design, chapter outlining, chapter-by-chapter writing, to final compilation**.
 
-支持主流 AI 编辑器：Antigravity / Trae / Claude Code / Cursor。
+Supports mainstream AI editors: Antigravity / Trae / Claude Code / Cursor.
 
 ![ai_novel](assets/ai_novel.png)
 
 ***
 
-## 能做什么
+## What It Can Do
 
-| 功能        | 说明                                |
-| --------- | --------------------------------- |
-| **创意构思**  | 与 AI 讨论书名、篇幅、视角、情感基调等核心要素         |
-| **世界观搭建** | 自动生成时代背景、核心场景、制度礼仪等设定文档           |
-| **人物设定**  | 创建结构化角色卡（YAML格式）、人物关系图谱           |
-| **卷纲设计**  | 设计三卷主题、核心冲突、情感弧线                  |
-| **章节大纲**  | 为每卷生成所有章节的情节概述，遵循四大推进原则           |
-| **逐章写作**  | 自动写作 2500-3500 字/章，确保画面感、代入感、冲突张力 |
-| **角色检查**  | 每章完成后自动检查新角色，为重要角色创建角色卡           |
-| **伏笔追踪**  | 自动记录已埋设伏笔，确保前后呼应                  |
-| **经验进化**  | 记录用户修改意见，持续改进写作质量                 |
-| **检查点机制** | 关键节点自动创建快照，支持随时回滚恢复               |
-| **最终合稿**  | 合并所有章节生成 final.md 和 final.docx    |
-
-***
-
-## 做不到什么
-
-- **不是全自动写作机器** -- 关键节点（章纲、卷纲）必须得到用户确认后才能继续
-- **不能替代人工审校** -- 每章完成后需要用户审阅，根据反馈进行修改
-- **不能保证出版质量** -- 生成内容需要人工润色才能达到出版标准
-- **不支持多语言写作** -- 目前主要针对中文长篇小说优化
-- **不能实时联网查资料** -- 世界观设定依赖 AI 已有知识，特定领域需用户提供资料
+| Feature | Description |
+|---------|-------------|
+| **Creative Brainstorming** | Discuss core elements like title, length, perspective, emotional tone with the AI |
+| **Worldbuilding** | Automatically generate settings for era, key scenes, social systems, etc. |
+| **Character Design** | Create structured character cards (YAML format), relationship maps |
+| **Volume Outline** | Design three-volume themes, core conflicts, emotional arcs |
+| **Chapter Outline** | Generate plot summaries for all chapters in each volume, following four progression principles |
+| **Chapter Writing** | Auto-write 2500-3500 words/chapter, ensuring vividness, immersion, and tension |
+| **Character Check** | Automatically check for new characters after each chapter, create character cards for important ones |
+| **Foreshadowing Tracking** | Automatically record set-up foreshadowing, ensure callbacks |
+| **Experience Evolution** | Record user revision feedback, continuously improve writing quality |
+| **Checkpoint System** | Auto-create snapshots at key nodes, support rollback at any time |
+| **Final Assembly** | Merge all chapters into final.md and final.docx |
 
 ***
 
-## 🚀 快速开始 (Quick Start)
+## What It Cannot Do
 
-### 1. 安装 Skill (Install)
+- **Not a fully automatic writing machine** -- key nodes (chapter outline, volume outline) require user confirmation before proceeding
+- **Cannot replace human review** -- each chapter needs user review and revision based on feedback
+- **Cannot guarantee publication quality** -- generated content needs human polish to meet publication standards
+- **Does not support multilingual writing** -- currently optimized for Chinese long-form novels
+- **Cannot access real-time online research** -- worldbuilding relies on the AI's existing knowledge; users need to provide material for specific domains
+
+***
+
+## 🚀 Quick Start
+
+### 1. Install Skill
 
 **🤖 Antigravity / Gemini Code Assist:**
 
@@ -49,7 +49,7 @@ git clone https://github.com/AI-Practical-Lab/novel-writer.git .agent/skills/nov
 **🚀 Trae IDE:**
 
 ```bash
-novel-writergit clone https://github.com/AI-Practical-Lab/novel-writer.git .trae/skills/novel-writer
+git clone https://github.com/AI-Practical-Lab/novel-writer.git .trae/skills/novel-writer
 ```
 
 **🧠 Claude Code:**
@@ -58,127 +58,127 @@ novel-writergit clone https://github.com/AI-Practical-Lab/novel-writer.git .trae
 git clone https://github.com/AI-Practical-Lab/novel-writer.git .claude/skills/novel-writer
 ```
 
-**💻 Cursor / VSCode / 通用:**
+**💻 Cursor / VSCode / General:**
 
 ```bash
 git clone https://github.com/AI-Practical-Lab/novel-writer.git skills/novel-writer
 ```
 
-### 2. 试试这样跟 AI 说
+### 2. Try Talking to the AI Like This
 
-**开始一本新小说**
+**Start a new novel**
 
-> "我想写一本小说"
+> "I want to write a novel"
 
-**指定类型创作**
+**Specify genre**
 
-> "帮我写一本古代言情长篇小说，要感人一点的"
+> "Help me write a historical romance novel, something touching"
 
-**继续之前的创作**
+**Continue previous work**
 
-> "继续写《他养大了皇帝》"
+> "Continue writing 'He Raised the Emperor'"
 
-**查看当前进度**
+**Check current progress**
 
-> "小说写到哪了？"
+> "Where am I in the novel?"
 
-**回滚到检查点**
+**Rollback to a checkpoint**
 
-> "回滚到第3章完成时的状态"
+> "Rollback to the state after chapter 3 was completed"
 
-**修改已写章节**
+**Revise a written chapter**
 
-> "第5章节奏太慢，帮我重写"
+> "Chapter 5 is too slow, help me rewrite it"
 
 ***
 
-## 📦 环境准备
+## 📦 Environment Setup
 
-### 项目输出路径
+### Project Output Path
 
-**路径规则**：`~/Documents/{书名}/`
+**Path rule**: `~/Documents/{book_name}/`
 
-- 目录名使用**纯中文字符**，与书名完全一致
-- 示例：《他养大了皇帝》→ `~/Documents/他养大了皇帝/`
+- Directory name uses **pure Chinese characters**, matching the book title exactly
+- Example: 《He Raised the Emperor》 → `~/Documents/He Raised the Emperor/`
 
-**目录结构**：
+**Directory structure**:
 
 ```
-~/Documents/{书名}/
+~/Documents/{book_name}/
 ├── config/
-│   ├── project_info.md        # 项目元信息
-│   ├── worldbuilding.md       # 世界观设定
-│   ├── characters.md          # 人物小传
-│   └── volume_outline.md      # 卷纲
+│   ├── project_info.md        # Project metadata
+│   ├── worldbuilding.md       # Worldbuilding settings
+│   ├── characters.md          # Character biographies
+│   └── volume_outline.md      # Volume outline
 ├── memory/
-│   ├── character_cards.md     # 角色卡（YAML格式）
-│   ├── relationship_map.md    # 人物关系图谱
-│   ├── foreshadowing.md       # 伏笔追踪
-│   ├── lessons_learned.md     # 创作经验积累
-│   └── checkpoints/           # 检查点快照
+│   ├── character_cards.md     # Character cards (YAML format)
+│   ├── relationship_map.md    # Character relationship map
+│   ├── foreshadowing.md       # Foreshadowing tracking
+│   ├── lessons_learned.md     # Creative experience accumulation
+│   └── checkpoints/           # Checkpoint snapshots
 ├── chapters/
 │   ├── vol1_chapter_01.md
 │   ├── vol1_chapter_02.md
 │   └── ...
 ├── deliverables/
-│   ├── final.md               # 合并稿
-│   └── final.docx             # 导出文档
-└── status.md                  # 当前状态（唯一真相源）
+│   ├── final.md               # Compiled manuscript
+│   └── final.docx             # Exported document
+└── status.md                  # Current status (single source of truth)
 ```
 
 ***
 
-## 📂 文件夹说明
+## 📂 Folder Structure
 
-- `SKILL.md`: 给 AI 看的完整说明书，包含状态机和强制验证规则
-- `README.md`: 给用户看的本文档
-- `scripts/`: 验证脚本和检查点管理脚本
-  - `validate_step.py`: 强制验证脚本，每步必跑
-  - `checkpoint.py`: 检查点创建和回滚
-  - `workflow.py`: 工作流管理
-- `sub-skills/`: 子技能目录
-  - `novel-init/`: 项目初始化
-  - `novel-brainstorm/`: 创意构思
-  - `novel-setup/`: 项目设置
-  - `novel-memory-load/`: 记忆加载
-  - `novel-chapter-frame/`: 章节框架
-  - `novel-chapter-write/`: 章节写作
-  - `novel-chapter-character/`: 角色检查
-  - `novel-chapter-update/`: 章节更新
-  - `novel-check-quality/`: 质量检查
+- `SKILL.md`: Complete instructions for the AI, including state machine and mandatory validation rules
+- `README.md`: This document for users
+- `scripts/`: Validation scripts and checkpoint management
+  - `validate_step.py`: Mandatory validation script, must run at every step
+  - `checkpoint.py`: Checkpoint creation and rollback
+  - `workflow.py`: Workflow management
+- `sub-skills/`: Sub-skill directory
+  - `novel-init/`: Project initialization
+  - `novel-brainstorm/`: Creative brainstorming
+  - `novel-setup/`: Project setup
+  - `novel-memory-load/`: Memory loading
+  - `novel-chapter-frame/`: Chapter framework
+  - `novel-chapter-write/`: Chapter writing
+  - `novel-chapter-character/`: Character checking
+  - `novel-chapter-update/`: Chapter updating
+  - `novel-check-quality/`: Quality checking
 
 ***
 
-## ⚠️ 核心机制说明
+## ⚠️ Core Mechanism
 
-### 强制验证机制
+### Mandatory Validation
 
-每一步完成后必须运行验证脚本，失败则阻断流程：
-
-```bash
-# 验证 Step 2（项目初始化）
-python scripts/validate_step.py --step 2 --book-name "书名"
-
-# 验证 Step 3（世界构建）
-python scripts/validate_step.py --step 3 --book-name "书名"
-
-# 验证章节写作
-python scripts/validate_step.py --step 6 --chapter 1_01 --book-name "书名"
-```
-
-### 检查点机制
-
-关键节点自动创建快照，支持随时回滚：
+After each step, the validation script must be run; failure blocks the workflow:
 
 ```bash
-# 创建检查点
-python scripts/checkpoint.py create --book-name "书名" --name "step_3_complete"
+# Validate Step 2 (project initialization)
+python scripts/validate_step.py --step 2 --book-name "Book Title"
 
-# 回滚到检查点
-python scripts/checkpoint.py rollback --book-name "书名" --name "step_3_complete"
+# Validate Step 3 (worldbuilding)
+python scripts/validate_step.py --step 3 --book-name "Book Title"
+
+# Validate chapter writing
+python scripts/validate_step.py --step 6 --chapter 1_01 --book-name "Book Title"
 ```
 
-### 状态机流程
+### Checkpoint System
+
+Auto-create snapshots at key nodes, support rollback at any time:
+
+```bash
+# Create checkpoint
+python scripts/checkpoint.py create --book-name "Book Title" --name "step_3_complete"
+
+# Rollback to checkpoint
+python scripts/checkpoint.py rollback --book-name "Book Title" --name "step_3_complete"
+```
+
+### State Machine Flow
 
 ```
 Step 0: init → Step 1: brainstorm → Step 2: project_init 
@@ -187,35 +187,35 @@ Step 0: init → Step 1: brainstorm → Step 2: project_init
 → Step 7: final_assemble
 ```
 
-### 章节情节推进四大原则
+### Four Principles of Chapter Progression
 
-1. **因果链原则**：每章危机必须从上一章隐患发展而来
-2. **抉择+代价原则**：主角每章必须做出明确抉择，每个抉择都有代价
-3. **升级递进原则**：危机必须层层升级，禁止同一级别危机重复出现
-4. **节奏权重原则**：过渡/铺垫/高潮/结尾阶段用章节数量体现节奏
-
-***
-
-## ⚠️ 常见问题 (FAQ)
-
-1. **如何查看当前写作进度？**
-   查看 `~/Documents/{书名}/status.md` 文件，这是唯一真相源。
-2. **如何修改已写的章节？**
-   告诉 AI "帮我修改第X章"，AI 会根据你的反馈重写并记录到 `lessons_learned.md`。
-3. **验证失败怎么办？**
-   验证脚本会输出具体错误，根据提示修复后重新运行验证。
-4. **可以跳过某个步骤吗？**
-   不可以。强制验证机制确保每一步都完成才能进入下一步。
-5. **如何恢复之前的创作？**
-   告诉 AI "继续写《书名》"，AI 会自动读取 status.md 从断点继续。
-6. **写了一半想回滚怎么办？**
-   告诉 AI "回滚到XXX检查点"，AI 会恢复到该检查点状态。
+1. **Causality Principle**: Each chapter's crisis must develop from the previous chapter's隐患
+2. **Choice + Cost Principle**: The protagonist must make a clear choice each chapter, and every choice has a cost
+3. **Escalation Principle**: Crises must escalate layer by layer; repeating the same level of crisis is forbidden
+4. **Rhythm Weight Principle**: Use chapter count to reflect pacing across transition/buildup/climax/resolution phases
 
 ***
 
-## 🔄 如何更新 (Update)
+## ⚠️ FAQ
 
-当有新功能发布时，您可以输入以下命令一键更新：
+1. **How to check current writing progress?**
+   View the `~/Documents/{book_name}/status.md` file — this is the single source of truth.
+2. **How to revise a written chapter?**
+   Tell the AI "Help me revise Chapter X," and the AI will rewrite based on your feedback and record it in `lessons_learned.md`.
+3. **What if validation fails?**
+   The validation script will output specific errors; fix them as prompted and re-run validation.
+4. **Can I skip a step?**
+   No. The mandatory validation mechanism ensures every step is completed before moving to the next.
+5. **How to resume previous work?**
+   Tell the AI "Continue writing 'Book Title'," and it will automatically read status.md and resume from the breakpoint.
+6. **What if I want to rollback mid-way?**
+   Tell the AI "Rollback to XXX checkpoint," and it will restore to that checkpoint state.
+
+***
+
+## 🔄 How to Update
+
+When new features are released, you can run the following command for a one-click update:
 
 ```bash
 cd .trae/skills/novel-writer
@@ -224,19 +224,19 @@ git pull
 
 ***
 
-## 🌟 核心特性 (V3.0)
+## 🌟 Core Features (V3.0)
 
-- **强制验证机制**：每一步必须通过验证脚本，确保流程完整性
-- **检查点机制**：关键节点自动创建快照，支持随时回滚恢复
-- **进化机制**：记录用户修改意见，持续改进写作质量
-- **角色追踪**：自动检查新角色，维护人物关系图谱
-- **伏笔管理**：自动记录已埋设伏笔，确保前后呼应
-- **上下文感知**：写作时自动读取前文、角色卡、伏笔等信息
-- **质量约束**：字数控制（2500-3500字/章）、画面感、代入感、冲突张力等八大写作原则
+- **Mandatory Validation**: Every step must pass the validation script, ensuring workflow integrity
+- **Checkpoint System**: Auto-create snapshots at key nodes, support rollback at any time
+- **Evolution Mechanism**: Record user revision feedback, continuously improve writing quality
+- **Character Tracking**: Auto-check for new characters, maintain relationship maps
+- **Foreshadowing Management**: Auto-record set-up foreshadowing, ensure callbacks
+- **Context Awareness**: Auto-read previous chapters, character cards, foreshadowing, etc. during writing
+- **Quality Constraints**: Word count control (2500-3500 words/chapter), vividness, immersion, tension — eight major writing principles
 
 ***
 
-## 打赏支持
+## Support
 
-如果这个项目对你有帮助，欢迎打赏支持。你的支持会直接转化为继续开发和维护的动力。
+If this project helps you, feel free to support us. Your support directly fuels continued development and maintenance.
 ![good](assets/good.jpg)

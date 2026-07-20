@@ -1,23 +1,23 @@
 # novel-init
 
-**版本**: 2.0  
-**功能**: Step 0 - 项目初始化
+**Version**: 2.0  
+**Function**: Step 0 - Project Initialization
 
 ---
 
-## 输入
+## Input
 
 ```yaml
-project_name: string    # 项目名称（用户提供）
+project_name: string    # Project name (user provided)
 ```
 
 ---
 
-## 输出
+## Output
 
 ```yaml
 status: "success"
-message: "项目已创建"
+message: "Project created"
 project_path: string
 file_tree:
   - config/status.md
@@ -45,17 +45,17 @@ next_action: "proceed_to_brainstorm"
 
 ---
 
-## 执行动作
+## Actions
 
-1. 创建目录结构（根目录：`~/文稿/novel-projects/{project_name}`）
-2. 生成初始 status.md
-3. 生成 prompts.yaml（提示词配置）
-4. 返回成功信息
+1. Create directory structure (root: `~/Documents/novel-projects/{project_name}`)
+2. Generate initial status.md
+3. Generate prompts.yaml (prompt configuration)
+4. Return success message
 
 ---
 
-## 注意事项
+## Notes
 
-- **输出路径固定为 `~/文稿/novel-projects/`**
-- 如果目录已存在，询问是否覆盖或另起名
-- 项目名称支持中文
+- **Output path is fixed to `~/Documents/novel-projects/`**
+- If the directory already exists, ask whether to overwrite or use a different name
+- Project name supports Chinese characters

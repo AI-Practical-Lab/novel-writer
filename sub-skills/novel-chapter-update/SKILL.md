@@ -1,11 +1,11 @@
 # novel-chapter-update
 
-**版本**: 2.0  
-**功能**: Step 4.7 - 记忆更新
+**Version**: 2.0  
+**Function**: Step 4.7 - Memory Update
 
 ---
 
-## 输入
+## Input
 
 ```yaml
 chapter_number: number
@@ -16,7 +16,7 @@ project_path: string
 
 ---
 
-## 输出
+## Output
 
 ```yaml
 status: "success"
@@ -32,14 +32,14 @@ updated_files:
 
 ---
 
-## 更新顺序
+## Update Order
 
-1. 保存章节正文
-2. 更新主角档案
-3. 更新/创建配角档案
-4. 更新伏笔追踪表
-5. 追加认知日志
-6. 添加章节摘要
-7. 更新项目状态
+1. Save chapter content
+2. Update protagonist profile
+3. Update/create supporting character profiles
+4. Update plot hook tracking table
+5. Append cognitive log
+6. Add chapter summary
+7. Update project status
 
-所有更新原子化，失败可回滚。
+All updates are atomic; failures can be rolled back.

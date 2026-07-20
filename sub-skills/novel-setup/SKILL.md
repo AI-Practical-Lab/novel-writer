@@ -1,29 +1,29 @@
 # novel-setup
 
-**版本**: 2.0  
-**功能**: Step 2 - 设定生成
+**Version**: 2.0  
+**Function**: Step 2 - Setting Generation
 
 ---
 
-## 输入
+## Input
 
 ```yaml
-brainstorm_result: object    # 头脑风暴确认的要素
+brainstorm_result: object    # Elements confirmed during brainstorming
 project_path: string
 ```
 
 ---
 
-## 输出
+## Output
 
 ```yaml
 status: "success"
 generated_files:
-  essential:                 # 有内容
+  essential:                 # Has content
     - world-setting.md
     - protagonist.md
-    - power-system.md       # 如适用，否则为political-system.md
-  extension:                 # 框架先行
+    - power-system.md       # If applicable, otherwise political-system.md
+  extension:                 # Framework-only
     - organizations.md
     - geography.md
     - artifacts.md
@@ -31,37 +31,37 @@ generated_files:
     - races.md
     - culture.md
 user_prompt: |
-  扩展设定框架已创建。以下哪些你已经想好了？
-  
-  □ 势力/组织分布
-  □ 地图/关键地点
-  □ 物品/道具系统
-  □ 历史/时间线
-  □ 种族/生物图鉴
-  □ 文化/社会规则
-  
-  勾选的项我帮你填充内容，没勾选的保持'待补充'。
+  Extended setting frameworks have been created. Which of the following do you already have in mind?
+
+  □ Factions/Organization Distribution
+  □ Map/Key Locations
+  □ Items/Artifact System
+  □ History/Timeline
+  □ Races/Bestiary
+  □ Culture/Social Rules
+
+  I'll fill in the details for the ones you check, and leave the rest as 'TBD'.
 next_action: "wait_user_selection"
 ```
 
 ---
 
-## 执行动作
+## Actions
 
-1. 生成3类必备设定（基于brainstorm结果）
-2. 创建6类扩展设定（框架+待补充标记）
-3. 询问用户哪些需要立即填充
+1. Generate 3 essential settings (based on brainstorm results)
+2. Create 6 extended settings (framework + TBD markers)
+3. Ask user which ones need immediate completion
 
 ---
 
-## 13类设定清单
+## 13 Setting Categories
 
-### 必备（3类）
+### Essential (3)
 1. world-setting.md
 2. protagonist.md
 3. power-system.md / political-system.md
 
-### 扩展（6类）
+### Extended (6)
 4. organizations.md
 5. geography.md
 6. artifacts.md
@@ -69,5 +69,5 @@ next_action: "wait_user_selection"
 8. races.md
 9. culture.md
 
-### 动态（写作中维护）
-10-13. 配角、伏笔、认知、章节摘要
+### Dynamic (maintained during writing)
+10-13. Supporting characters, plot hooks, cognition, chapter summaries

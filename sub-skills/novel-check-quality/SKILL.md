@@ -1,11 +1,11 @@
 # novel-check-quality
 
-**版本**: 2.0  
-**功能**: 质量检查
+**Version**: 2.0  
+**Function**: Quality Check
 
 ---
 
-## 输入
+## Input
 
 ```yaml
 chapter_content: string
@@ -16,7 +16,7 @@ project_path: string
 
 ---
 
-## 输出
+## Output
 
 ```yaml
 status: "success"
@@ -39,13 +39,13 @@ details:
 
 ---
 
-## 检查维度
+## Check Dimensions
 
-| 维度 | 检查项 | 处理方式 |
-|------|--------|---------|
-| 一致性 | 设定冲突、人物OOC | 警告，不阻塞 |
-| 结构 | 60-20-20比例 | 错误，需修正 |
-| 风格 | 形容词过多 | 警告，不阻塞 |
-| 完整性 | 必填元素缺失 | 错误，需修正 |
+| Dimension | Check Item | Handling |
+|-----------|-----------|----------|
+| Consistency | Setting conflicts, character OOC | Warning, non-blocking |
+| Structure | 60-20-20 ratio | Error, must fix |
+| Style | Excessive adjectives | Warning, non-blocking |
+| Completeness | Missing required elements | Error, must fix |
 
-检查结果供参考，严重结构错误才阻塞流程。
+Check results are for reference; only severe structure errors block the workflow.

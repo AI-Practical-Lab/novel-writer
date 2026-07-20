@@ -1,585 +1,584 @@
 ---
 name: novel-writer
-description: 小说创作引擎（v3.0）。强制验证+检查点+进化机制。支持长篇小说从创意到完稿的全流程。触发：用户说"写小说"、"创作故事"、"连载"等。
+description: "Novel writing engine (v3.0). Mandatory validation + checkpoint + evolution mechanism. Supports the full process from concept to completion for long-form novels. Trigger: user says write novel, create story, serialize, etc."
 metadata: {"clawdbot":{"emoji":"📚"}}
 ---
 
 # novel-writer v3.0
 
-**核心理念**：文字规范抵不过代码约束。用脚本强制验证，用检查点保证可恢复，用进化机制持续改进。
+**Core Philosophy**: Text conventions are no match for code constraints. Use scripts for mandatory validation, checkpoints for recoverability, and evolution mechanisms for continuous improvement.
 
 ---
 
-## 项目输出路径
+## Project Output Path
 
-**路径规则**：`~/Documents/{书名}/`
+**Path rule**: `~/Documents/{book_name}/`
 
-- 目录名使用**纯中文字符**，与书名完全一致
-- 示例：《他养大了皇帝》→ `~/Documents/他养大了皇帝/`
-- 示例：《隐相》→ `~/Documents/隐相/`
+- Directory name uses **pure Chinese characters**, matching the book title exactly
+- Example: 《He Raised the Emperor》 → `~/Documents/He Raised the Emperor/`
+- Example: 《The Hidden Prime Minister》 → `~/Documents/The Hidden Prime Minister/`
 
-**目录结构**：
+**Directory structure**:
 ```
-~/Documents/{书名}/
+~/Documents/{book_name}/
 ├── config/
-│   ├── project_info.md        # 项目元信息
-│   ├── worldbuilding.md       # 世界观设定
-│   ├── characters.md          # 人物小传
-│   └── volume_outline.md      # 卷纲
+│   ├── project_info.md        # Project metadata
+│   ├── worldbuilding.md       # Worldbuilding settings
+│   ├── characters.md          # Character biographies
+│   └── volume_outline.md      # Volume outline
 ├── memory/
-│   ├── character_cards.md     # 角色卡（YAML格式）
-│   ├── relationship_map.md    # 人物关系图谱
-│   ├── foreshadowing.md       # 伏笔追踪
-│   ├── lessons_learned.md     # 创作经验积累
-│   └── checkpoints/           # 检查点快照
+│   ├── character_cards.md     # Character cards (YAML format)
+│   ├── relationship_map.md    # Character relationship map
+│   ├── foreshadowing.md       # Foreshadowing tracking
+│   ├── lessons_learned.md     # Creative experience accumulation
+│   └── checkpoints/           # Checkpoint snapshots
 ├── chapters/
 │   ├── vol1_chapter_01.md
 │   ├── vol1_chapter_02.md
 │   └── ...
 ├── deliverables/
-│   ├── final.md               # 合并稿
-│   └── final.docx             # 导出文档
-└── status.md                  # 当前状态（唯一真相源）
+│   ├── final.md               # Compiled manuscript
+│   └── final.docx             # Exported document
+└── status.md                  # Current status (single source of truth)
 ```
 
 ---
 
-## 核心架构
+## Core Architecture
 
 ```
-用户 ←→ novel-writer（调度器）
+User ←→ novel-writer (orchestrator)
            │
-           ├── scripts/validate_step.py（强制验证）
-           ├── scripts/checkpoint.py（快照/回滚）
-           └── 子Skill（执行具体任务）
+           ├── scripts/validate_step.py (mandatory validation)
+           ├── scripts/checkpoint.py (snapshot/rollback)
+           └── Sub-Skills (execute specific tasks)
 ```
 
-**铁律**：
-1. 每一步完成必须运行验证脚本
-2. 验证失败 = 阻断，不可跳过
-3. 关键节点自动创建检查点
+**Iron Laws**:
+1. Every step must run the validation script upon completion
+2. Validation failure = blocked, cannot be skipped
+3. Auto-create checkpoints at key nodes
 
 ---
 
-## 状态机（带强制验证）
+## State Machine (with Mandatory Validation)
 
 ### Step 0: init
 ```
-动作：初始化项目
-验证：scripts/validate_step.py --step 0
-产出：status.md（初始状态）
+Action: Initialize project
+Validation: scripts/validate_step.py --step 0
+Output: status.md (initial state)
 ```
 
-### Step 1: brainstorm（创意构思）⚠️ 必须与用户讨论
+### Step 1: brainstorm ⚠️ Must discuss with user
 ```
-动作：与用户讨论并确认以下六个要素
-  1. 书名（提供3-5个选项让用户选择，或接受用户自己的命名）
-  2. 篇幅（短篇/中篇/长篇，说明字数范围）
-  3. 叙事视角（第三人称/第一人称/双视角，说明优劣）
-  4. 故事范围（聚焦某段/完整人生）
-  5. 情感基调（如：悬疑、感人、热血、轻松等）
-  6. 文风（见下方【文风选择指南】）
+Action: Discuss and confirm the following six elements with the user
+  1. Book title (provide 3-5 options for the user to choose from, or accept the user's own title)
+  2. Length (short/medium/long, explain word count range)
+  3. Narrative perspective (third person/first person/dual perspective, explain pros and cons)
+  4. Story scope (focus on a specific period / full life)
+  5. Emotional tone (e.g., suspenseful, touching,热血, lighthearted, etc.)
+  6. Writing style (see [Style Selection Guide] below)
 
-【文风选择指南】
-文风是写作的核心规范，必须在创意阶段确定。常见选项：
+[Style Selection Guide]
+Writing style is the core规范 of the writing process and must be determined in the brainstorming phase. Common options:
 
-A. 动词驱动型（推荐网文）
-   - 特点：短句、快节奏、信息密集、动作先行
-   - 禁用：形容词堆砌、长句从句、心理形容词
-   - 示例：《大奉打更人》《诡秘之主》
-   - 适用：悬疑、权谋、生存类
+A. Verb-Driven (recommended for web novels)
+   - Characteristics: Short sentences, fast-paced, information-dense, action-first
+   - Forbidden: Adjective piling, long clauses, psychological adjectives
+   - Examples: "Dafeng's Night Watchman," "Lord of the Mysteries"
+   - Suitable for: Suspense, political intrigue, survival stories
 
-B. 克制典雅型
-   - 特点：情感内敛、留白艺术、古典韵味
-   - 禁用：直白抒情、现代口语、过度解释
-   - 示例：《琅琊榜》《庆余年》
-   - 适用：历史正剧、权谋、情感类
+B. Restrained & Elegant
+   - Characteristics: Emotionally reserved, art of omission, classical nuance
+   - Forbidden: Overly direct sentiment, modern colloquialisms, excessive explanation
+   - Examples: "Nirvana in Fire," "Joy of Life"
+   - Suitable for: Historical dramas, political intrigue, emotional stories
 
-C. 幽默吐槽型
-   - 特点：主角内心戏丰富、现代梗、轻松化解紧张
-   - 禁用：过度煽情、沉重压抑
-   - 示例：《我师兄实在太稳健了》《大奉打更人》
-   - 适用：爽文、穿越、系统流
+C. Humorous & Snarky
+   - Characteristics: Rich internal monologue, modern memes, lighthearted tension relief
+   - Forbidden: Overly sentimental, heavy and oppressive
+   - Examples: "My Senior Brother Is Too Steady," "Dafeng's Night Watchman"
+   - Suitable for: Power fantasies, time travel, system novels
 
-D. 热血燃向型
-   - 特点：金句频出、情绪高涨、对抗性强
-   - 禁用：拖沓、犹豫、过度算计
-   - 示例：《斗破苍穹》《雪中悍刀行》
-   - 适用：玄幻、武侠、升级流
+D. Passionate &热血
+   - Characteristics: Memorable quotes, high emotional energy, strong confrontations
+   - Forbidden: Dragging, hesitation, excessive scheming
+   - Examples: "Battle Through the Heavens," "Sword of the Snow"
+   - Suitable for: Xianxia, martial arts, leveling-up stories
 
-E. 悬疑压抑型
-   - 特点：氛围营造、信息差、层层揭秘
-   - 禁用：过早解密、平铺直叙
-   - 示例：《诡秘之主》《盗墓笔记》
-   - 适用：悬疑、惊悚、探案类
+E. Suspenseful & Oppressive
+   - Characteristics: Atmosphere building, information asymmetry, layer-by-layer revelation
+   - Forbidden: Premature unmasking, flat narration
+   - Examples: "Lord of the Mysteries," "The Lost Tomb"
+   - Suitable for: Suspense, horror, detective stories
 
-【文风规范模板】（确定后写入 project_info.md）
-- 文风类型：xxx型
-- 核心原则：（一句话概括）
-- 句式规范：（段落长度、句子长度）
-- 禁用词汇：（列出具体禁用词）
-- 心理描写：（如何表达）
-- 对话规范：（格式要求）
-- 章节钩子：（结尾要求）
+[Style Specification Template] (write into project_info.md after confirmation)
+- Style type: xxx type
+- Core principle: (one sentence summary)
+- Sentence norms: (paragraph length, sentence length)
+- Forbidden vocabulary: (list specific forbidden words)
+- Psychological description: (how to express)
+- Dialogue norms: (format requirements)
+- Chapter hook: (ending requirements)
 
-状态锁（写入 status.md）：
-  "当前任务：等待用户确认{要素名称}"
-  每确认一个要素，更新：
-  "- [x] 书名已确认：xxx"
-  "- [x] 篇幅已确认：xxx"
-  "- [x] 文风已确认：xxx"
+State lock (write to status.md):
+  "Current task: waiting for user confirmation of {element name}"
+  Update as each element is confirmed:
+  "- [x] Book title confirmed: xxx"
+  "- [x] Length confirmed: xxx"
+  "- [x] Style confirmed: xxx"
   ...
 
-验证：
-  scripts/validate_step.py --step 1 --book-name "{书名}"
+Validation:
+  scripts/validate_step.py --step 1 --book-name "{book_name}"
   
-检查项：
-  □ status.md 中包含"书名已确认"
-  □ status.md 中包含"篇幅已确认"
-  □ status.md 中包含"视角已确认"
-  □ status.md 中包含"范围已确认"
-  □ status.md 中包含"基调已确认"
-  □ status.md 中包含"文风已确认"
-  □ project_info.md 中包含完整的【文风规范模板】
+Checklist:
+  □ status.md contains "Book title confirmed"
+  □ status.md contains "Length confirmed"
+  □ status.md contains "Perspective confirmed"
+  □ status.md contains "Scope confirmed"
+  □ status.md contains "Tone confirmed"
+  □ status.md contains "Style confirmed"
+  □ project_info.md contains the complete [Style Specification Template]
 
-阻断规则：六个要素全部确认后，才能进入 Step 2
+Blocking rule: All six elements must be confirmed before entering Step 2
 ```
 
-### Step 2: project_init ⚠️ 第一个强制阻断点
+### Step 2: project_init ⚠️ First mandatory blocking point
 ```
-动作：创建项目目录
-命令：
-  mkdir -p ~/Documents/{书名}/{config,memory,chapters,deliverables}
-  echo "# {书名}" > ~/Documents/{书名}/config/project_info.md
+Action: Create project directory
+Commands:
+  mkdir -p ~/Documents/{book_name}/{config,memory,chapters,deliverables}
+  echo "# {book_name}" > ~/Documents/{book_name}/config/project_info.md
 
-验证（必须全部通过）：
-  scripts/validate_step.py --step 2 --book-name "{书名}"
+Validation (must pass all):
+  scripts/validate_step.py --step 2 --book-name "{book_name}"
   
-检查项：
-  □ 目录存在：~/Documents/{书名}/
-  □ 子目录齐全：config/, memory/, chapters/, deliverables/
-  □ project_info.md 存在且非空
+Checklist:
+  □ Directory exists: ~/Documents/{book_name}/
+  □ All subdirectories present: config/, memory/, chapters/, deliverables/
+  □ project_info.md exists and is non-empty
 
-失败处理：报错并停止，不进入 Step 3
-检查点：验证通过后自动创建 step_2_complete.checkpoint
+Failure handling: Report error and stop, do not proceed to Step 3
+Checkpoint: Auto-create step_2_complete.checkpoint upon validation pass
 ```
 
-### Step 3: world_building ⚠️ 第二个强制阻断点
+### Step 3: world_building ⚠️ Second mandatory blocking point
 ```
-动作：构建世界观、人物设定
-产出（缺一不可）：
-  1. config/worldbuilding.md     - 时代背景、核心场景、制度礼仪
-  2. config/characters.md        - 主角、配角人物小传
-  3. memory/character_cards.md   - 结构化角色卡（YAML）
-  4. memory/relationship_map.md  - 人物关系图谱
+Action: Build world settings and character profiles
+Outputs (all required):
+  1. config/worldbuilding.md     - Era background, key scenes, systems and customs
+  2. config/characters.md        - Protagonist and supporting character biographies
+  3. memory/character_cards.md   - Structured character cards (YAML)
+  4. memory/relationship_map.md  - Character relationship map
 
-验证：
-  scripts/validate_step.py --step 3 --book-name "{书名}"
+Validation:
+  scripts/validate_step.py --step 3 --book-name "{book_name}"
 
-检查项：
-  □ 四个文件全部存在
-  □ 每个文件字数 > 500
-  □ character_cards.md 包含至少3个角色的YAML结构
+Checklist:
+  □ All four files exist
+  □ Each file has > 500 words
+  □ character_cards.md contains YAML structures for at least 3 characters
 
-失败处理：列出缺失文件，禁止进入 Step 4
-检查点：验证通过后创建 step_3_complete.checkpoint
-```
-
-### Step 4: volume_outline（卷纲设计）
-```
-动作：设计三卷主题、核心冲突、情感弧线
-产出：config/volume_outline.md
-确认：用户审阅并明确确认
-
-验证：
-  scripts/validate_step.py --step 4 --book-name "{书名}"
-
-检查项：
-  □ volume_outline.md 存在
-  □ 包含至少3卷的规划
-  □ 用户已确认（status.md 中有确认记录）
-
-检查点：确认后创建 step_4_complete.checkpoint
+Failure handling: List missing files, forbid entering Step 4
+Checkpoint: Create step_3_complete.checkpoint upon validation pass
 ```
 
-### Step 5: volume_chapter_outline（整卷章节大纲）⚠️ 每卷开始前必须执行
+### Step 4: volume_outline
 ```
-触发条件：
-  - 新项目开始第一卷
-  - 上一卷完成，进入下一卷
+Action: Design three-volume themes, core conflicts, emotional arcs
+Output: config/volume_outline.md
+Confirmation: User reviews and explicitly confirms
 
-动作：为当前卷生成所有章节的情节概述
-产出：config/volume_{X}_chapter_outline.md
+Validation:
+  scripts/validate_step.py --step 4 --book-name "{book_name}"
 
-【章节情节推进四大原则】⚠️ 绝对不可违反
+Checklist:
+  □ volume_outline.md exists
+  □ Contains plans for at least 3 volumes
+  □ User has confirmed (confirmation record in status.md)
 
-**原则一：因果链原则**
-- 每一章的危机必须从上一章的隐患发展而来
-- 禁止独立事件——每一章都必须承接上一章，不能凭空出现新危机
-- 格式要求：每章细纲必须写明"危机来源"（来自上一章的哪个隐患）
-
-**原则二：抉择+代价原则**
-- 主角每章必须做出明确的抉择（不是被动承受，而是主动选择）
-- 每个抉择都有代价，这个代价成为下一章的危机
-- 格式要求：每章细纲必须写明"主角抉择"和"埋下隐患"
-
-**原则三：升级递进原则**
-- 危机必须层层升级，像一根绳子越绷越紧
-- 从"可能暴露"→"即将暴露"→"已经暴露"逐步推进
-- 禁止同一级别的危机重复出现
-
-**原则四：节奏权重原则** ⚠️ 用章节数量体现节奏
-- **过渡阶段**：快速推进，每年/每件事只用1章，甚至合并多件事到1章
-- **铺垫阶段**：积累张力，每章比前一章更接近危机核心
-- **高潮阶段**：详细展开，一个大事件拆成3-6章，占全卷40%以上篇幅
-- **结尾阶段**：情感释放，快速收尾，每章解决一个问题
-
-【权重标记规范】
-| 权重 | 含义 | 章节数建议 | 用途 |
-|-----|------|-----------|------|
-| ⭐ | 过渡 | 1章/年或更少 | 时间推进、日常交代 |
-| ⭐⭐ | 铺垫 | 1-2章 | 张力积累、危机初现 |
-| ⭐⭐⭐ | 转折 | 2-3章 | 重大变化、局势恶化 |
-| ⭐⭐⭐⭐ | 高潮前奏 | 3-4章 | 决战准备、正面对峙 |
-| ⭐⭐⭐⭐⭐ | 大高潮 | 4-6章 | 全书最精彩段落，详细展开 |
-
-【细纲格式要求】
-每章必须包含以下要素：
-```
-第X章：章节标题
-- 时间：具体时间点
-- 权重：⭐-⭐⭐⭐⭐⭐
-- 危机来源：来自上一章的哪个隐患
-- 核心冲突：本章要解决什么问题
-- 主角抉择：主角做了什么选择
-- 埋下隐患：这个抉择埋下了什么新危机
-- 接下一章：如何引出下一章
+Checkpoint: Create step_4_complete.checkpoint after confirmation
 ```
 
-【强制约束】⚠️ 绝对不可违反
-  1. **只写当前卷内容**：严格限定在 volume_outline.md 中定义的当前卷时间范围和情节内
-  2. **不写上一卷内容**：前一卷的情节只在"前情衔接"中简要提及，不重复展开
-  3. **不写下一卷内容**：下一卷的情节完全不留入当前卷细纲
-  4. **做好卷间衔接**：
-     - 当前卷首章：简要说明承接自上一卷的什么状态
-     - 当前卷末章：明确结尾状态，为下一卷做好铺垫
-  5. **时间线清晰**：每章的时间点必须落在当前卷定义的时间范围内
+### Step 5: volume_chapter_outline ⚠️ Must execute before starting each volume
+```
+Trigger conditions:
+  - New project starting on Volume 1
+  - Previous volume complete, moving to next volume
 
-违规示例（禁止）：
-  ❌ 第一卷细纲中出现第二卷"掖庭岁月"的章节
-  ❌ 第一卷末章直接写到登基（这是第三卷内容）
-  ❌ 当前卷细纲中出现"详见下一卷"的依赖
+Action: Generate plot summaries for all chapters in the current volume
+Output: config/volume_{X}_chapter_outline.md
 
-正确示例：
-  ✅ 第一卷末章：刘病已获赦出狱，结束在掖庭门口（为第二卷铺垫）
-  ✅ 第二卷首章：从掖庭生活开始，简要提及"前年获赦"
+[Four Principles of Chapter Progression] ⚠️ Absolutely inviolable
 
-流程：
-  1. 读取 config/volume_outline.md，了解本卷主题和情节范围
-  2. 【检查时间边界】确认本卷的起止时间，绝不越界
-  3. 根据本卷章节数量，为每章分配情节
-  4. 【自查】检查是否有超出本卷范围的内容
-  5. 写入 config/volume_{X}_chapter_outline.md
-  6. ⚠️【自动审查循环】调用 scripts/validate_volume_outline.py 进行审查
-     - 使用优秀网文 10 大标准审查大纲
-     - 审查不通过时，自动调用大模型修改
-     - 循环执行"审查→修改→再审查"，最多 5 次
-     - 审查通过后，才能进入下一步
-  7. 用户确认后才能进入 Step 6
+**Principle 1: Causality**
+- Each chapter's crisis must develop from the previous chapter's隐患
+- No standalone events — every chapter must build on the previous one; new crises cannot appear out of nowhere
+- Format requirement: Each chapter outline must specify "crisis source" (which隐患 from the previous chapter)
 
-验证：
-  scripts/validate_step.py --step 5 --book-name "{书名}" --volume {X}
+**Principle 2: Choice + Cost**
+- The protagonist must make a clear choice each chapter (active choice, not passive endurance)
+- Every choice has a cost; this cost becomes the next chapter's crisis
+- Format requirement: Each chapter outline must specify "protagonist's choice" and "隐患 planted"
 
-检查项：
-  □ volume_{X}_chapter_outline.md 存在
-  □ scripts/validate_volume_outline.py 执行成功
-  □ 审查结果为"通过"（或有审查报告）
-  □ 用户已确认
-  □ 包含本卷所有章节的情节概述
-  □ 【新增】无上一卷内容的重复展开
-  □ 【新增】无下一卷内容的提前泄露
-  □ 【新增】时间线完全在本卷范围内
-  □ 用户已确认
+**Principle 3: Escalation**
+- Crises must escalate layer by layer, like a rope pulled ever tighter
+- Progress from "might be exposed" → "about to be exposed" → "already exposed"
+- Repeating the same level of crisis is forbidden
 
-检查点：确认后创建 volume_{X}_outline_complete.checkpoint
+**Principle 4: Rhythm Weight** ⚠️ Use chapter count to reflect pacing
+- **Transition phase**: Move quickly; use only 1 chapter per year/event, or even merge multiple events into 1 chapter
+- **Buildup phase**: Accumulate tension; each chapter brings closer to the crisis core than the last
+- **Climax phase**: Elaborate in detail; split one major event into 3-6 chapters, taking 40%+ of the volume's length
+- **Resolution phase**: Emotional release, wrap up quickly; each chapter resolves one problem
+
+[Weight Marking Standards]
+| Weight | Meaning | Suggested Chapters | Usage |
+|--------|---------|-------------------|-------|
+| ⭐ | Transition | 1 chapter/year or less | Time passage, daily exposition |
+| ⭐⭐ | Buildup | 1-2 chapters | Tension accumulation, initial crisis signs |
+| ⭐⭐⭐ | Turning point | 2-3 chapters | Major changes, deteriorating situation |
+| ⭐⭐⭐⭐ | Pre-climax | 3-4 chapters | Final battle preparation, direct confrontation |
+| ⭐⭐⭐⭐⭐ | Major climax | 4-6 chapters | Most exciting segment of the entire book, detailed展开 |
+
+[Outline Format Requirements]
+Each chapter must include the following elements:
+```
+Chapter X: Chapter Title
+- Time: Specific time point
+- Weight: ⭐-⭐⭐⭐⭐⭐
+- Crisis source: Which隐患 from the previous chapter
+- Core conflict: What problem this chapter solves
+- Protagonist's choice: What decision the protagonist makes
+-隐患 planted: What new crisis this choice creates
+- Leading to next chapter: How the next chapter is introduced
 ```
 
-### Step 6: chapter_loop（逐章循环）
+[Mandatory Constraints] ⚠️ Absolutely inviolable
+  1. **Only write current volume content**: Strictly limited to the time range and plot defined for the current volume in volume_outline.md
+  2. **Don't write previous volume content**: Previous volume events are only briefly mentioned in "continuity context," not elaborated
+  3. **Don't write next volume content**: No next volume content should leak into the current volume outline
+  4. **Ensure inter-volume continuity**:
+     - Current volume first chapter: Briefly explain the state inherited from the previous volume
+     - Current volume final chapter: Clearly define the ending state, setting up the next volume
+  5. **Clear timeline**: Each chapter's time point must fall within the current volume's defined time range
+
+Violation examples (forbidden):
+  ❌ Volume 1 outline contains Volume 2 chapters about "Court Life"
+  ❌ Volume 1 final chapter directly写到 accession (this is Volume 3 content)
+  ❌ Current volume outline contains dependencies referencing "see next volume"
+
+Correct examples:
+  ✅ Volume 1 final chapter: Liu Bingyi is pardoned and released from prison, ending at the court gate (sets up Volume 2)
+  ✅ Volume 2 first chapter: Starts with court life, briefly mentioning "pardoned last year"
+
+Process:
+  1. Read config/volume_outline.md to understand the current volume's theme and plot scope
+  2. [Check time boundaries] Confirm the start and end time of this volume, never cross boundaries
+  3. Assign plot to each chapter based on the current volume's chapter count
+  4. [Self-check] Verify there is no content outside the current volume's scope
+  5. Write to config/volume_{X}_chapter_outline.md
+  6. ⚠️ [Auto-review loop] Call scripts/validate_volume_outline.py for review
+     - Review the outline against 10 quality standards for excellent web novels
+     - If review fails, automatically call the model to revise
+     - Loop "review → revise → re-review", up to 5 times
+     - Only proceed after review passes
+  7. User confirms before entering Step 6
+
+Validation:
+  scripts/validate_step.py --step 5 --book-name "{book_name}" --volume {X}
+
+Checklist:
+  □ volume_{X}_chapter_outline.md exists
+  □ scripts/validate_volume_outline.py executed successfully
+  □ Review result is "passed" (or review report exists)
+  □ User has confirmed
+  □ Contains plot summaries for all chapters in this volume
+  □ [New] No重复 elaboration of previous volume content
+  □ [New] No premature泄露 of next volume content
+  □ [New] Timeline is完全 within this volume's bounds
+  □ User has confirmed
+
+Checkpoint: Create volume_{X}_outline_complete.checkpoint after confirmation
 ```
-进入时检查：
-  - 是否是本卷第一章？
-  - 是否已存在本卷的 volume_{X}_chapter_outline.md？
-  - 如果不存在，先执行 Step 5
 
-进入时更新 status.md：
-  "当前任务：第{X}卷第{Y}章 - 等待章纲讨论"
+### Step 6: chapter_loop
+```
+On entry check:
+  - Is this the first chapter of this volume?
+  - Does volume_{X}_chapter_outline.md already exist for this volume?
+  - If not, execute Step 5 first
 
-├─ 6.1: chapter_outline（单章章纲）
-│   【前置检查】
-│     1. 读取 config/volume_{X}_chapter_outline.md，确认本章情节
-│     2. 如果不是第一章，读取前一章 chapters/vol{X}_chapter_{Y-1}.md
-│     3. 【连续性检查】确认与前章的时间线、人物状态、情节衔接
-│        - 时间：本章是前章的什么时候？（当日/次日/数日后）
-│        - 人物：前章结束时的位置、状态是否与本章开头一致？
-│        - 情节：前章的结尾是否有伏笔需要在本章回收？
-│   【节奏约束】严格按照章节大纲写作，禁止压缩或扩展
+On entry update status.md:
+  "Current task: Volume {X} Chapter {Y} - waiting for chapter outline discussion"
+
+├─ 6.1: chapter_outline
+│   [Pre-checks]
+│     1. Read config/volume_{X}_chapter_outline.md, confirm this chapter's plot
+│     2. If not the first chapter, read the previous chapter chapters/vol{X}_chapter_{Y-1}.md
+│     3. [Continuity check] Confirm timeline, character states, and plot衔接 with the previous chapter
+│        - Time: When does this chapter take place relative to the previous one? (same day/next day/days later)
+│        - Characters: Do the positions and states at the end of the previous chapter match the beginning of this one?
+│        - Plot: Does the previous chapter's ending have foreshadowing that needs to be paid off in this chapter?
+│   [Rhythm constraint] Strictly follow the chapter outline; compression or expansion is forbidden
 │   
-│   产出：memory/chapter_{X}_{Y}_outline.md
-│   验证：文件存在 + 字数 > 300
+│   Output: memory/chapter_{X}_{Y}_outline.md
+│   Validation: File exists + word count > 300
 │   
-│   【强制确认】⚠️ 必须执行
-│     - 创建章纲后，必须停下来向用户展示章纲内容
-│     - 明确询问："请确认章纲，确认后开始写作"
-│     - 用户确认后，更新 status.md = "第{X}卷第{Y}章 - 章纲已确认，等待写作"
-│     - ❌ 禁止：未确认就直接进入 Step 6.2 写作
+│   [Mandatory confirmation] ⚠️ Required
+│     - After creating the chapter outline, must stop and show the content to the user
+│     - Clearly ask: "Please confirm the chapter outline. Writing will begin after confirmation."
+│     - After user confirmation, update status.md = "Volume {X} Chapter {Y} - outline confirmed, waiting for writing"
+│     - ❌ Forbidden: Proceeding directly to Step 6.2 writing without confirmation
 │
-├─ 6.2: chapter_write（章节写作）
-│   前置：检查 status.md 状态必须是"章纲已确认"
+├─ 6.2: chapter_write
+│   Prerequisite: Check status.md state must be "outline confirmed"
 │   
-│   【验证脚本】⚠️ 写作前必须通过
-│     python3 scripts/validate_outline_confirmation.py <书名> <章节号>
-│     - 验证失败 = 阻断流程，必须先确认章纲
+│   [Validation script] ⚠️ Must pass before writing
+│     python3 scripts/validate_outline_confirmation.py <book_name> <chapter_number>
+│     - Validation failure = block flow, must confirm outline first
 │   
-│   【上下文准备】⚠️ 写作前必须读取以下内容
+│   [Context preparation] ⚠️ Must read the following before writing
 │   
-│   1. 章节大纲定位：config/volume_{X}_chapter_outline.md
-│      - 读取前三章（第Y-3、Y-2、Y-1章）的情节概述（如果存在）
-│      - 读取本章（第Y章）的情节概述
-│      - 读取后三章（第Y+1、Y+2、Y+3章）的情节概述（如果存在）
-│      - ⚠️ 明确边界：本章写什么，前几章已写什么，后几章要写什么
-│      - ⚠️ 避免重复：不要写前几章已写的内容
-│      - ⚠️ 避免超前：不要提前写后几章的内容
+│   1. Chapter outline positioning: config/volume_{X}_chapter_outline.md
+│      - Read the plot summaries of the previous three chapters (Y-3, Y-2, Y-1) if they exist
+│      - Read the plot summary of this chapter (Y)
+│      - Read the plot summaries of the next three chapters (Y+1, Y+2, Y+3) if they exist
+│      - ⚠️ Clear boundaries: what this chapter writes, what previous chapters already wrote, what later chapters will write
+│      - ⚠️ Avoid repetition: don't write content from previous chapters
+│      - ⚠️ Avoid jumping ahead: don't write content from later chapters prematurely
 │   
-│   2. 前一章完整内容（如果不是第一章）：chapters/vol{X}_chapter_{Y-1}.md
-│      - 已包含结尾，无需额外读取
-│      - 确保时间线衔接、人物状态一致
+│   2. Full previous chapter content (if not the first chapter): chapters/vol{X}_chapter_{Y-1}.md
+│      - Already includes the ending, no additional reads needed
+│      - Ensure timeline continuity and character state consistency
 │   
-│   3. 角色卡：memory/character_cards.md（本章出场角色）
+│   3. Character cards: memory/character_cards.md (characters appearing in this chapter)
 │   
-│   4. 伏笔追踪：memory/foreshadowing.md（如有）
+│   4. Foreshadowing tracking: memory/foreshadowing.md (if any)
 │   
-│   5. 【文风规范】⚠️ 必须读取并严格遵守
-│      读取：config/project_info.md 中的【文风规范模板】
-│      - 文风类型：确认本章使用的文风
-│      - 句式规范：段落长度、句子长度
-│      - 禁用词汇：绝对禁止使用
-│      - 心理描写：按文风要求表达
-│      - 对话规范：格式必须符合
-│      - 章节钩子：结尾必须留下钩子
+│   5. [Style specification] ⚠️ Must read and strictly follow
+│      Read: [Style Specification Template] in config/project_info.md
+│      - Style type: confirm the style used for this chapter
+│      - Sentence norms: paragraph length, sentence length
+│      - Forbidden vocabulary: absolutely prohibited
+│      - Psychological description: express according to style requirements
+│      - Dialogue norms: format must comply
+│      - Chapter hook: ending must leave a hook
 │      
-│      【文风检查清单】（写作时自检）
-│      □ 每段不超过3句话
-│      □ 每句话不超过15个字
-│      □ 没有使用禁用词汇
-│      □ 心理描写用动作/场景表达，不用形容词
-│      □ 对话一句一换行，最多两句
-│      □ 章节结尾有强钩子
-│      □ 每100字有新信息或新动作
+│      [Style Checklist] (self-check while writing)
+│      □ Each paragraph不超过 3 sentences
+│      □ Each sentence不超过 15 words
+│      □ No forbidden vocabulary used
+│      □ Psychological description expressed through action/scene, not adjectives
+│      □ Dialogue: one line per person, max two lines
+│      □ Strong hook at chapter结尾
+│      □ New information or action every 100 words
 │   
-│   【范围约束】⚠️ 必须遵守
-│     - 只写本章大纲规定的内容
-│     - 不要写前章已写的内容
-│     - 不要提前写后章的内容
-│     - 结尾要留有悬念，为下一章铺垫
+│   [Scope constraints] ⚠️ Must follow
+│     - Only write what this chapter's outline specifies
+│     - Don't write content from previous chapters
+│     - Don't prematurely write content from later chapters
+│     - Leave suspense at the end to set up the next chapter
 │   
-│   产出：chapters/vol{X}_chapter_{Y}.md
-│   字数：3000-4000字（强制）
+│   Output: chapters/vol{X}_chapter_{Y}.md
+│   Word count: 3000-4000 (mandatory)
 │   
-│   【写作原则】⚠️ 必须遵守
+│   [Writing Principles] ⚠️ Must follow
 │   
-│   【去AI味强制要求】⚠️ 绝对禁止以下AI特征句式
+│   [Anti-AI-Tone Mandatory Requirements] ⚠️ Absolutely禁止 the following AI-typical sentence patterns
 │   
-│   一、禁止"不是……而是……"句式
-│     - ❌ 绝对禁止："不是……而是……"、"并非……而是……"、"与其说是……不如说是……"
-│     - ❌ 错误示例："他不是害怕，而是愤怒"、"这不是结束，而是开始"
-│     - ✅ 正确写法：直接用动作和神态表现，"他握紧拳头，额头青筋暴起"
-│     - ✅ 正确写法：用具体场景呈现，"门关上，新的风暴才刚刚开始"
+│   一、Forbidden "not...but..." constructions
+│     - ❌ Absolutely禁止: "not...but...", "it is not...but rather...", "if anything..."
+│     - ❌ Wrong: "He wasn't scared, he was angry" / "This isn't the end, it's the beginning"
+│     - ✅ Correct: Show through action and expression, "He clenched his fist, veins bulging on his forehead"
+│     - ✅ Correct: Present through concrete scenes, "The door closed; a new storm was just beginning"
 │   
-│   二、禁止其他AI特征表达
-│     - ❌ 禁止："从某种意义上说"、"从某种角度来看"、"换句话说"
-│     - ❌ 禁止："值得注意的是"、"关键在于"、"核心在于"
-│     - ❌ 禁止："一方面……另一方面……"、"既……又……"（过度使用）
-│     - ❌ 禁止："正如……所说"、"就像……一样"（过度比喻）
-│     - ❌ 禁止："或许"、"也许"、"可能"（过度使用弱化确定性）
-│     - ❌ 禁止："突然"、"忽然"、"猛然"（过度使用制造紧张）
-│     - ❌ 禁止："然而"、"但是"、"可是"（每段都用转折）
-│     - ❌ 禁止："最终"、"最后"、"结局是"（过度总结）
+│   二、Forbidden other AI-typical expressions
+│     - ❌ Forbidden: "in a sense", "from a certain perspective", "in other words"
+│     - ❌ Forbidden: "notably", "the key is", "the core is"
+│     - ❌ Forbidden: "on the one hand...on the other hand...", "both...and..." (overuse)
+│     - ❌ Forbidden: "as the saying goes", "as if in the same way" (excessive metaphors)
+│     - ❌ Forbidden: "perhaps", "maybe", "possibly" (overused hedging)
+│     - ❌ Forbidden: "suddenly", "abruptly", "all of a sudden" (overused to create tension)
+│     - ❌ Forbidden: "however", "but", "yet" (转折 in every paragraph)
+│     - ❌ Forbidden: "ultimately", "finally", "in the end" (excessive总结)
 │   
-│   一、画面感优先
-│     - 用细节和场景描写，让读者"看到"而不是"被告知"
-│     - ❌ 错误：他很紧张。
-│     - ✅ 正确：他的手指不自觉地敲击着桌面，额头上渗出细密的汗珠。
-│     - 用五感：视觉、听觉、嗅觉、触觉、味觉
+│   一、Vividness First
+│     - Use details and scene描写, let the reader "see" rather than be "told"
+│     - ❌ Wrong: He was very nervous.
+│     - ✅ Correct: His fingers tapped the desk unconsciously, fine beads of sweat forming on his forehead.
+│     - Use the five senses: sight, hearing, smell, touch, taste
 │   
-│   二、代入感营造
-│     - 让读者身临其境，感受人物的情绪和处境
-│     - 描写环境氛围：光线、温度、气味、声音
-│     - 通过人物的感官体验来传递信息
+│   二、Immersion Building
+│     - Make the reader feel present, experiencing the character's emotions and circumstances
+│     - Describe environmental atmosphere: light, temperature, smell, sound
+│     - Convey information through the character's sensory experience
 │   
-│   三、冲突张力
-│     - 每一场景都要有冲突或悬念
-│     - 冲突类型：人与人的冲突、人与环境的冲突、内心的冲突
-│     - 场景结束时留下悬念或钩子
+│   三、Conflict Tension
+│     - Every scene must have conflict or suspense
+│     - Conflict types: person vs person, person vs environment, internal conflict
+│     - Leave suspense or a hook at the end of each scene
 │   
-│   四、对话有戏
-│     - 对话要推动情节，揭示人物性格
-│     - ❌ 错误："你觉得怎么样？""我觉得不太好。"
-│     - ✅ 正确："你觉得怎么样？"他端起茶杯，目光却没落在对方身上。
-│     - 用动作和神态打断对话，避免"你一句我一句"
-│     - 对话中要有潜台词，不要把所有意思都说出来
+│   四、Purposeful Dialogue
+│     - Dialogue must advance the plot and reveal character
+│     - ❌ Wrong: "What do you think?" "I don't think it's great."
+│     - ✅ Correct: "What do you think?" He raised his teacup, but his gaze wasn't on the other person.
+│     - Use action and expression to interrupt dialogue, avoid "back and forth"
+│     - Dialogue must have subtext; don't spell everything out
 │   
-│   五、节奏控制
-│     - 长短句交替，避免单调
-│     - 动作场景用短句，营造紧张感
-│     - 情感场景用长句，营造氛围
-│     - 段落不要过长，便于阅读
+│   五、Pacing Control
+│     - Alternate short and long sentences to avoid monotony
+│     - Action scenes: use short sentences to build tension
+│     - Emotional scenes: use longer sentences to create atmosphere
+│     - Don't make paragraphs too long; keep them readable
 │   
-│   六、留白艺术
-│     - 不要把所有东西都写出来
-│     - 让读者自己想象和推理
-│     - 用暗示代替直说
+│   六、Art of Omission
+│     - Don't write everything out
+│     - Let the reader imagine and deduce
+│     - Use暗示 instead of explicit statements
 │   
-│   七、开场抓人
-│     - 开头就要有钩子
-│     - 可以用：悬念、冲突、对话、场景
-│     - 避免开头就大段背景介绍
+│   七、Strong Opening
+│     - The beginning must have a hook
+│     - Use: suspense, conflict, dialogue, scene
+│     - Avoid long background exposition at the start
 │   
-│   八、情感共鸣
-│     - 让读者关心人物的命运
-│     - 展现人物的脆弱和困境
-│     - 用具体的事件而不是抽象的描述
+│   八、Emotional Resonance
+│     - Make the reader care about the character's fate
+│     - Show the character's vulnerability and困境
+│     - Use concrete events rather than abstract description
 │   
-   
-   九、结尾钩子 ⚠️ 必须为下一章留下钩子
-     - 结尾必须与下一章紧密衔接，为下一章留下明确的钩子
-     - 钩子类型：
-       - 悬念钩子：一个未解决的问题（"门外传来脚步声，是谁？"）
-       - 行动钩子：人物即将采取的行动（"他站起身，走向狱门"）
-       - 对话钩子：以对话结束，暗示即将发生的事（"'大人，使者到了。'"）
-       - 消息钩子：一个重要消息传来（"甘泉宫传来消息，望气者发现异常天象"）
-       - 场景钩子：场景转换，暗示变化（"远处，马蹄声渐近"）
-     - 结尾要具体，不要泛泛而谈（❌ "风暴要来了" → ✅ "远处传来马蹄声，郭穰的人马到了"）
-     - 结尾要指向下一章的具体事件，让读者想知道"接下来会发生什么"
-     - 不要总结本章，而要开启下一章的悬念
-│   验证（必须全部通过）：
-│     1. 基础验证：
-│        scripts/validate_step.py --step 6 --chapter {X}_{Y} --book-name "{书名}"
-│        □ 文件存在
-│        □ 字数在 3000-4000 范围内
-│        □ 开场有标点符号/对话
-│        □ 包含感官描写
-│        □ 包含对话
+│   九、Ending Hook ⚠️ Must leave a hook for the next chapter
+│      - The ending must tightly衔接 with the next chapter, leaving a clear hook
+│      - Hook types:
+│        - Suspense hook: an unresolved question ("Footsteps outside the door — who is it?")
+│        - Action hook: a character about to act ("He stood up and walked toward the prison door")
+│        - Dialogue hook: ending with dialogue,暗示ing what's about to happen ("'Sir, the envoy has arrived.'")
+│        - News hook: important news arrives ("A message from Sweet Springs Palace: the sky-watcher detected an abnormal celestial phenomenon")
+│        - Scene hook: scene change,暗示ing change ("In the distance, hoofbeats drew near")
+│      - Endings must be concrete, not vague (❌ "A storm is coming" → ✅ "Hoofbeats sounded in the distance; Guo Rang's men had arrived")
+│      - Endings must point to a specific event in the next chapter, making the reader want to know "what happens next"
+│      - Don't summarize this chapter; instead, open up悬念 for the next chapter
+│   Validation (must pass all):
+│     1. Basic validation:
+│        scripts/validate_step.py --step 6 --chapter {X}_{Y} --book-name "{book_name}"
+│        □ File exists
+│        □ Word count between 3000-4000
+│        □ Opening has punctuation/dialogue
+│        □ Contains sensory description
+│        □ Contains dialogue
 │     
-│     2. ⚠️【新增】优秀网文10大标准审查（强制）：
-│        scripts/validate_chapter_quality.py "{书名}" "{X}_{Y}"
-│        □ 开场抓人 (2分) - 前3段有悬念/冲突/情绪
-│        □ 节奏紧凑 (2分) - 每3-5段有小高潮
-│        □ 每章有冲突 (2分) - 至少2个冲突
-│        □ 人物有动机 (2分) - 主角和反派动机清晰
-│        □ 对话有戏 (2分) - 对话推动情节，有潜台词
-│        □ 结尾有钩子 (2分) - 为下一章留悬念
-│        □ 信息密度 (2分) - 每100字有新信息
-│        □ 画面感 (2分) - 五感描写
-│        □ 情感真实 (2分) - 情感有层次
-│        □ 去AI味 (2分) - 自然流畅，无AI痕迹
+│     2. ⚠️ [New] 10-criteria quality review for excellent web novels (mandatory):
+│        scripts/validate_chapter_quality.py "{book_name}" "{X}_{Y}"
+│        □ Strong opening (2 pts) - first 3 paragraphs have suspense/conflict/emotion
+│        □ Tight pacing (2 pts) - mini-climax every 3-5 paragraphs
+│        □ Conflict per chapter (2 pts) - at least 2 conflicts
+│        □ Character motivation (2 pts) - clear motivation for protagonist and antagonist
+│        □ Purposeful dialogue (2 pts) - dialogue advances plot, has subtext
+│        □ Ending hook (2 pts) - leaves悬念 for next chapter
+│        □ Information density (2 pts) - new info every 100 words
+│        □ Vividness (2 pts) - five-senses描写
+│        □ Emotional authenticity (2 pts) - layered emotions
+│        □ Anti-AI-tone (2 pts) - natural flow, no AI痕迹
 │        
-│        评分标准：
-│        - 80-100% (16-20分)：优秀 🌟
-│        - 60-79% (12-15分)：良好 ✅ 可通过
-│        - 40-59% (8-11分)：及格 ⚠️ 建议修改
-│        - <40% (<8分)：不及格 ❌ 必须重写
+│        Scoring:
+│        - 80-100% (16-20 pts): Excellent 🌟
+│        - 60-79% (12-15 pts): Good ✅ Passable
+│        - 40-59% (8-11 pts): Marginal ⚠️ Suggestions for improvement
+│        - <40% (<8 pts): Failing ❌ Must rewrite
 │   
-│   更新：status.md = "第{X}卷第{Y}章 - 已完成，等待审阅"
-│   检查点：创建 chapter_{X}_{Y}_complete.checkpoint
-│   ⚠️ 完成后立即执行 6.3，不可跳过
+│   Update: status.md = "Volume {X} Chapter {Y} - completed, waiting for review"
+│   Checkpoint: Create chapter_{X}_{Y}_complete.checkpoint
+│   ⚠️ Immediately proceed to 6.3 after completion; cannot skip
 │
-├─ 6.3: character_check（角色检查）⚠️ 每章完成后强制执行
-│   【触发时机】Step 6.2 完成后立即自动执行，不可跳过
-│   【动作】检查本章出场人物，为新角色创建角色卡
-│   【流程】
-│     1. 【提取人物】分析本章内容，提取所有出场人物名单
-│     2. 【对照角色卡】读取 memory/character_cards.md，标记没有角色卡的人物
-│     3. 【判断重要性】对于没有角色卡的人物：
-│        - 读取 config/volume_outline.md（卷纲）
-│        - 读取 config/volume_{X}_chapter_outline.md（本卷细纲）
-│        - 搜索该人物名字，判断是否在后续章节出现
-│        - 如果出现 ≥2 次 → 重要角色，必须创建角色卡
-│        - 如果只出现1次 → 工具人，可选创建
-│     4. 【创建角色卡】为重要角色创建角色卡，包含：
-│        - id: 拼音ID
-│        - name: 姓名
-│        - roles: 身份列表
-│        - significance: 在故事中的作用
-│        - key_events: 关键事件（可选）
-│     5. 【更新关系图】如有新的人物关系，更新 relationship_map.md
-│   【产出】更新 memory/character_cards.md（如需要）
-│   【验证】确认所有重要角色都有角色卡
-│   【完成后】进入 6.4 等待用户审阅
+├─ 6.3: character_check ⚠️ Mandatory after each chapter
+│   [Trigger] Executed immediately after Step 6.2; cannot skip
+│   [Action] Check characters appearing in this chapter; create character cards for new ones
+│   [Process]
+│     1. [Extract characters] Analyze this chapter's content; list all characters appearing
+│     2. [Compare character cards] Read memory/character_cards.md; mark those without cards
+│     3. [Determine importance] For characters without cards:
+│        - Read config/volume_outline.md
+│        - Read config/volume_{X}_chapter_outline.md
+│        - Search for the character's name; check if they appear in later chapters
+│        - If appearing ≥2 times → important character, must create character card
+│        - If appearing only once → minor角色, optional
+│     4. [Create character card] For important characters, create a card including:
+│        - id: Pinyin ID
+│        - name: Name
+│        - roles: Role list
+│        - significance: Role in the story
+│        - key_events: Key events (optional)
+│     5. [Update关系图] If there are new character relationships, update relationship_map.md
+│   [Output] Update memory/character_cards.md (if needed)
+│   [Validation] Confirm all important characters have character cards
+│   [After completion] Proceed to 6.4, wait for user review
 │
-├─ 6.4: user_review（用户审阅）
-│   满意 → 进入下一章
-│   修改 → 返回 6.1 或 6.2
-│   进化：写入 lessons_learned.md（用户修改意见、改进方向）
+├─ 6.4: user_review
+│   Satisfied → proceed to next chapter
+│   Revision → return to 6.1 or 6.2
+│   Evolution: write to lessons_learned.md (user revision feedback, improvement directions)
 │
-└─ 6.5: volume_complete（卷完成判断）
-    本卷未完 → 回到 6.1，讨论下一章
-    本卷结束 → 用户确认，创建卷检查点，进入下一卷（Step 5）
+└─ 6.5: volume_complete
+    Volume not finished → return to 6.1, discuss next chapter
+    Volume finished → user confirms, create volume checkpoint, proceed to next volume (Step 5)
 ```
 
-### Step 7: final_assemble（最终合稿）
+### Step 7: final_assemble
 ```
-动作：合并所有章节
-产出：
+Action: Merge all chapters
+Outputs:
   - deliverables/final.md
-  - deliverables/final.docx（可选）
+  - deliverables/final.docx (optional)
 
-验证：
-  scripts/validate_step.py --step 6 --book-name "{书名}"
+Validation:
+  scripts/validate_step.py --step 6 --book-name "{book_name}"
 
-检查项：
-  □ final.md 存在
-  □ 包含所有章节
-  □ 总字数符合预期
+Checklist:
+  □ final.md exists
+  □ Contains all chapters
+  □ Total word count meets expectations
 ```
 
 ---
 
-## 验证脚本使用
+## Validation Script Usage
 
-**每次步骤转换前必须运行**：
+**Must run before every step transition**:
 
 ```bash
-# 验证 Step 2（项目初始化）
-python3 scripts/validate_step.py --step 2 --book-name "他养大了皇帝"
+# Validate Step 2 (project initialization)
+python3 scripts/validate_step.py --step 2 --book-name "He Raised the Emperor"
 
-# 验证 Step 3（世界构建）
-python3 scripts/validate_step.py --step 3 --book-name "他养大了皇帝"
+# Validate Step 3 (worldbuilding)
+python3 scripts/validate_step.py --step 3 --book-name "He Raised the Emperor"
 
-# 验证 Step 5（章节写作）
-python3 scripts/validate_step.py --step 5 --chapter 1_01 --book-name "他养大了皇帝"
+# Validate Step 5 (chapter writing)
+python3 scripts/validate_step.py --step 5 --chapter 1_01 --book-name "He Raised the Emperor"
 ```
 
-**返回值**：
-- 0 = 验证通过
-- 1 = 验证失败（会输出具体错误）
+**Return values**:
+- 0 = validation passed
+- 1 = validation failed (outputs specific errors)
 
 ---
 
-## 检查点机制
+## Checkpoint System
 
-**创建检查点**：
+**Create checkpoint**:
 ```bash
-python3 scripts/checkpoint.py create --book-name "{书名}" --name "step_3_complete"
+python3 scripts/checkpoint.py create --book-name "{book_name}" --name "step_3_complete"
 ```
 
-**回滚到检查点**：
+**Rollback to checkpoint**:
 ```bash
-python3 scripts/checkpoint.py rollback --book-name "{书名}" --name "step_3_complete"
+python3 scripts/checkpoint.py rollback --book-name "{book_name}" --name "step_3_complete"
 ```
 
-**检查点存储位置**：
+**Checkpoint storage**:
 ```
-~/Documents/{书名}/memory/checkpoints/
+~/Documents/{book_name}/memory/checkpoints/
 ├── step_2_complete.checkpoint
 ├── step_3_complete.checkpoint
 ├── step_4_complete.checkpoint
@@ -588,102 +587,102 @@ python3 scripts/checkpoint.py rollback --book-name "{书名}" --name "step_3_com
 
 ---
 
-## 进化机制
+## Evolution Mechanism
 
-**每章完成后**，写入 `memory/lessons_learned.md`：
+**After each chapter**, write to `memory/lessons_learned.md`:
 ```markdown
-## 章节：第1卷第1章
+## Chapter: Volume 1 Chapter 1
 
-### 用户修改意见
-- 开头节奏太慢
-- 主角出场不够强势
+### User Revision Feedback
+- Opening pace too slow
+- Protagonist's entrance not strong enough
 
-### 改进方向
-- 下章开头3段内必须有冲突
-- 人物对话要更有张力
+### Improvement Directions
+- Next chapter must have conflict within the first 3 paragraphs
+- Character dialogue needs more tension
 
-### 本次经验
-- 伏笔埋设成功：神秘老人身份
-- 字数控制良好：3200字
+### Lessons Learned
+- Successful foreshadowing: mysterious old man's identity
+- Good word count control: 3200 words
 ```
 
-**每卷完成后**，生成 `memory/volume_{X}_retrospective.md`：
+**After each volume**, generate `memory/volume_{X}_retrospective.md`:
 ```markdown
-## 第1卷复盘
+## Volume 1 Retrospective
 
-### 主题执行情况
-- 核心冲突是否推进
-- 情感弧线是否完成
+### Theme Execution
+- Core conflict progression
+- Emotional arc completion
 
-### 角色发展
-- 主角成长轨迹
-- 配角作用评估
+### Character Development
+- Protagonist growth trajectory
+- Supporting character role assessment
 
-### 伏笔追踪
-- 已埋设：5处
-- 已回收：2处
-- 待回收：3处（第2卷处理）
+### Foreshadowing Tracking
+- Set up: 5
+- Paid off: 2
+- Pending: 3 (to be handled in Volume 2)
 
-### 改进计划
-- 第2卷节奏加快
-- 增加反派戏份
+### Improvement Plan
+- Increase pacing in Volume 2
+- Add more antagonist screen time
 ```
 
 ---
 
-## 错误处理
+## Error Handling
 
-### 验证失败
-1. 停止当前流程
-2. 输出具体错误信息
-3. 等待用户指令（修复/回滚/跳过需用户明确授权）
+### Validation Failure
+1. Stop current workflow
+2. Output specific error message
+3. Wait for user指令 (fix/rollback/skip requires explicit user authorization)
 
-### 子Skill执行失败
-1. 重试3次
-2. 仍失败 → 人工干预
-3. 可选择回滚到上一个检查点
+### Sub-Skill Execution Failure
+1. Retry 3 times
+2. Still failing → manual intervention
+3. Option to rollback to last checkpoint
 
-### 用户不满意
-1. 记录修改意见到 lessons_learned.md
-2. 无限循环修改直到满意
-3. 每次修改后重新验证
+### User Dissatisfaction
+1. Record revision feedback to lessons_learned.md
+2. Loop revisions indefinitely until satisfied
+3. Re-validate after each revision
 
 ---
 
-## 状态文件格式（status.md）
+## Status File Format (status.md)
 
 ```markdown
-# {书名} - 创作状态
+# {book_name} - Creation Status
 
-**当前阶段**: Step 5 - chapter_loop
-**当前任务**: 第1卷第3章 - 章纲已确认，等待写作
-**最后更新**: 2026-03-04 12:30
+**Current Phase**: Step 5 - chapter_loop
+**Current Task**: Volume 1 Chapter 3 - outline confirmed, waiting for writing
+**Last Updated**: 2026-03-04 12:30
 
-## 进度统计
-- 已完成章节：2章
-- 当前字数：6,500字
-- 目标字数：300,000字
+## Progress Statistics
+- Chapters completed: 2
+- Current word count: 6,500
+- Target word count: 300,000
 
-## 检查点记录
+## Checkpoint Log
 - 2026-03-04 10:00: step_3_complete.checkpoint
 - 2026-03-04 11:00: step_4_complete.checkpoint
 - 2026-03-04 12:00: chapter_1_02_complete.checkpoint
 
-## 用户确认记录
-- 2026-03-04 11:00: 卷纲已确认
-- 2026-03-04 12:00: 第1卷第1章章纲已确认
+## User Confirmation Log
+- 2026-03-04 11:00: Volume outline confirmed
+- 2026-03-04 12:00: Volume 1 Chapter 1 outline confirmed
 ```
 
 ---
 
-## 使用方式
+## Usage
 
-用户说"我想写小说"即可激活。
+The user says "I want to write a novel" to activate.
 
-**首次创作**：从 Step 0 开始
-**继续创作**：读取 status.md，从记录的状态继续
-**恢复创作**：可选择回滚到某个检查点
+**First creation**: Start from Step 0
+**Continue creation**: Read status.md, continue from recorded state
+**Resume creation**: Option to rollback to a specific checkpoint
 
 ---
 
-**记住**：不验证就不算完成，不检查就不算正确。
+**Remember**: Without validation, it's not complete. Without checking, it's not correct.
