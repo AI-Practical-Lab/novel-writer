@@ -38,6 +38,8 @@
 
 ## 🚀 快速开始 (Quick Start)
 
+想先查看 `characters.md` 人物小传、`character_cards.md` YAML 角色卡和关系图谱的实际产出，可直接[在线试用长篇小说创作引擎](https://socialistic.ai/zh/skill/novel-writer-752248?utm_source=github&utm_medium=readme&utm_campaign=20261204-character-design-tools&utm_content=hyperlink)（无需本地克隆与配置）。
+
 ### 1. 安装 Skill (Install)
 
 **🤖 Antigravity / Gemini Code Assist:**
@@ -49,7 +51,7 @@ git clone https://github.com/AI-Practical-Lab/novel-writer.git .agent/skills/nov
 **🚀 Trae IDE:**
 
 ```bash
-novel-writergit clone https://github.com/AI-Practical-Lab/novel-writer.git .trae/skills/novel-writer
+git clone https://github.com/AI-Practical-Lab/novel-writer.git .trae/skills/novel-writer
 ```
 
 **🧠 Claude Code:**
